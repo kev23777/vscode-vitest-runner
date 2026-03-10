@@ -1,17 +1,34 @@
 import * as vscode from 'vscode';
 import * as path from 'path';
 
-function buildVitestArgs(text: string) {
+export function buildVitestArgs(text: string) {
     return ['vitest', 'run', '-t', text];
 }
 
-function buildCdArgs(path: string) {
+export function buildCdArgs(path: string) {
     return ['cd', path];
 }
 
 export function runInTerminal(text: string, filename: string) {
     const casePath = path.dirname(filename);
-    const terminal = vscode.window.createTerminal(`vitest - ${text}`);
+
+    const reuseTerminal = vscode.workspace
+        .getConfiguration()
+        .get<boolean>('vitest-runner.commandLine.terminal.reuseTerminal', false);
+    
+    let terminal: vscode.Terminal;
+    
+    if (reuseTerminal) {
+        const existingTerminal = vscode.window.terminals.find((t: vscode.Terminal) => t.name === 'Vitest Runner');
+        if (!existingTerminal) {
+            terminal = vscode.window.createTerminal('Vitest Runner');
+        } else {
+            terminal = existingTerminal;
+            terminal.sendText('clear', true);
+        }
+    } else {
+        terminal = vscode.window.createTerminal(`vitest - ${text}`);
+    }
 
     const casePathStr = JSON.stringify(casePath);
     const caseNameStr = JSON.stringify(text);
@@ -25,7 +42,7 @@ export function runInTerminal(text: string, filename: string) {
     terminal.show();
 }
 
-function buildDebugConfig(
+export function buildDebugConfig(
     cwd: string,
     text: string
 ): vscode.DebugConfiguration {

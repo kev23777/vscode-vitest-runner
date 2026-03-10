@@ -1,9 +1,9 @@
 {
     "compilerOptions": {
         "strict": true,
-        "moduleResolution": "node",
-        "module": "commonjs",
-        "target": "es6",
+        "moduleResolution": "bundler",
+        "module": "esnext",
+        "target": "es2022",
         "declaration": true,
         "outDir": "dist",
         "emitDeclarationOnly": true,

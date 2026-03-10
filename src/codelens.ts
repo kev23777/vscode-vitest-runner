@@ -6,7 +6,7 @@ import { RunVitestCommand, DebugVitestCommand } from './vscode';
 
 const caseText = new Set(['it', 'describe','test']);
 
-function tryGetVitestTestCase(
+export function tryGetVitestTestCase(
     typescript: typeof ts,
     callExpression: ts.CallExpression,
     file: ts.SourceFile
